@@ -5,3 +5,5 @@ export type Task = {
   done: boolean
   createdAt: string
 }
+
+export type UpdateTaskInput = Pick<Task, 'done'>
