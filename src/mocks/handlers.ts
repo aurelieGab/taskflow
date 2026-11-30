@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw/http'
 import type { Project } from '@/features/projects/types'
 import type { CreateProjectInput } from '@/features/projects/schema'
 import type { User } from '@/features/auth/types'
-import type { Task } from '@/features/tasks/types'
+import type { Task, UpdateTaskInput } from '@/features/tasks/types'
 import type { LoginInput } from '@/features/auth/schema'
 import type { CreateTaskInput } from '@/features/tasks/schema'
 
@@ -163,6 +163,33 @@ export const handlers = [
       tasks.push(newTask)
 
       return HttpResponse.json(newTask, { status: 201 })
+    },
+  ),
+
+  http.patch<{ projectId: string; taskId: string }, UpdateTaskInput>(
+    `${API}/projects/:projectId/tasks/:taskId`,
+    async ({ request, params }) => {
+      const body = await request.json()
+
+      const isExistingProject = projects.some((project) => project.id === params.projectId)
+
+      if (!isExistingProject) {
+        return HttpResponse.json({ message: "Ce projet n'existe pas" }, { status: 404 })
+      }
+
+      const isExistingTask = tasks.some(
+        (task) => task.id === params.taskId && task.projectId === params.projectId,
+      )
+
+      if (!isExistingTask) {
+        return HttpResponse.json({ message: "Cette tâche n'existe pas" }, { status: 404 })
+      }
+
+      tasks = tasks.map((task) => (task.id === params.taskId ? { ...task, done: body.done } : task))
+
+      const updatedTask = tasks.find((task) => task.id === params.taskId)
+
+      return HttpResponse.json(updatedTask, { status: 200 })
     },
   ),
 ]

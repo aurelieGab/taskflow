@@ -33,8 +33,8 @@ describe('TaskList', () => {
 
     renderWithProviders(<TaskList projectId={projectId} />)
 
-    expect(await screen.findByText('Créer la maquette')).toHaveTextContent('Terminée')
-    expect(await screen.findByText('Écrire les tests')).toHaveTextContent('À faire')
+    expect(await screen.findByRole('checkbox', { name: 'Créer la maquette' })).toBeChecked()
+    expect(await screen.findByRole('checkbox', { name: 'Écrire les tests' })).not.toBeChecked()
   })
 
   it("affiche le message 'Impossible de charger les tâches' si l'API rencontre une erreur", async () => {

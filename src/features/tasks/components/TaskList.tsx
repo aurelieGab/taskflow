@@ -1,5 +1,6 @@
+import { TaskItem } from '@/features/tasks/components/TaskItem'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
-import { cn } from '@/shared/lib/cn'
+
 import { ApiError } from '@/shared/lib/httpClient'
 
 type TaskListProps = {
@@ -40,12 +41,9 @@ export function TaskList({ projectId }: TaskListProps) {
 
   return (
     <ul className="flex flex-col gap-2">
-      {tasks.data.map((task) => (
-        <li key={task.id} className={cn('text-gray-800', task.done && 'line-through')}>
-          {task.title}
-          <p className="sr-only">{task.done ? 'Terminée' : 'À faire'}</p>
-        </li>
-      ))}
+      {tasks.data.map((task) => {
+        return <TaskItem key={task.id} projectId={projectId} task={task} />
+      })}
     </ul>
   )
 }
