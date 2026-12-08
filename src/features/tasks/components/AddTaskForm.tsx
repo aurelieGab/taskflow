@@ -2,6 +2,7 @@ import { useCreateTask } from '@/features/tasks/hooks/useCreateTask'
 import { createTaskSchema, type CreateTaskInput } from '@/features/tasks/schema'
 import { ApiError } from '@/shared/lib/httpClient'
 import { Button } from '@/shared/ui/button'
+import { Input } from '@/shared/ui/input'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
@@ -38,25 +39,7 @@ export function AddTaskForm({ projectId }: AddTaskFormProps) {
       noValidate
       className="flex flex-col gap-8 rounded-md border border-gray-200 p-4"
     >
-      <div className="flex flex-col gap-2">
-        <label htmlFor="taskTitle" className="text-sm font-medium">
-          Ajouter une tâche
-        </label>
-        <input
-          {...register('title')}
-          id="taskTitle"
-          type="text"
-          className="rounded-md border border-gray-200 px-4 py-2 outline-hidden focus:ring-2 focus:ring-blue-500 aria-invalid:border-red-600"
-          aria-invalid={!!errors.title}
-          aria-describedby={errors.title ? 'taskTitle-error' : undefined}
-          aria-required="true"
-        />
-        {errors.title && (
-          <p id="taskTitle-error" className="text-sm text-red-600">
-            {errors.title.message}
-          </p>
-        )}
-      </div>
+      <Input label="Ajouter une tâche" errorText={errors.title?.message} {...register('title')} />
       <Button disabled={mutation.isPending} type="submit" className="self-center">
         {mutation.isPending ? 'En cours de création' : 'Créer'}
       </Button>
