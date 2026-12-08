@@ -1,13 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { loginSchema, type LoginInput } from '../schema'
 import { useForm } from 'react-hook-form'
-import { useLogin } from '../hooks/useLogin'
 import { useNavigate } from 'react-router'
+import { loginSchema, type LoginInput } from '@/features/auth/schema'
+import { useLogin } from '@/features/auth/hooks/useLogin'
 import { Button } from '@/shared/ui/button'
 import { ApiError } from '@/shared/lib/httpClient'
-
-const inputClassName =
-  'w-full rounded-md border border-slate-200 p-2 focus:ring-2 focus:ring-blue-500 outline-hidden aria-[invalid=true]:border-red-500'
+import { Input } from '@/shared/ui/input'
 
 export function LoginForm() {
   const navigate = useNavigate()
@@ -38,44 +36,22 @@ export function LoginForm() {
       noValidate
       className="flex flex-col gap-6 rounded-lg border border-slate-200 bg-white p-4"
     >
-      <div className="flex flex-col gap-1">
-        <label htmlFor="loginEmail" className="text-sm font-bold">
-          Email
-        </label>
-        <input
-          {...register('email')}
-          id="loginEmail"
-          type="email"
-          autoComplete="email"
-          className={inputClassName}
-          aria-invalid={!!errors.email}
-          aria-describedby={errors.email ? 'loginEmail-error' : undefined}
-        />
-        {errors.email && (
-          <p id="loginEmail-error" className="text-sm text-red-700">
-            {errors.email.message}
-          </p>
-        )}
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="loginPassword" className="text-sm font-bold">
-          Mot de passe
-        </label>
-        <input
-          {...register('password')}
-          id="loginPassword"
-          type="password"
-          autoComplete="current-password"
-          className={inputClassName}
-          aria-invalid={!!errors.password}
-          aria-describedby={errors.password ? 'loginPassword-error' : undefined}
-        />
-        {errors.password && (
-          <p id="loginPassword-error" className="text-sm text-red-700">
-            {errors.password.message}
-          </p>
-        )}
-      </div>
+      <Input
+        type="email"
+        label="Email"
+        autoComplete="email"
+        errorText={errors.email?.message}
+        {...register('email')}
+        required
+      />
+      <Input
+        type="password"
+        label="Mot de passe"
+        autoComplete="current-password"
+        errorText={errors.password?.message}
+        {...register('password')}
+        required
+      />
       <Button type="submit" disabled={mutation.isPending}>
         {mutation.isPending ? 'Connexion...' : 'Se connecter'}
       </Button>
