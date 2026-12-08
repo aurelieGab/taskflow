@@ -16,7 +16,6 @@ export function TaskItem({ projectId, task }: TaskItemProps) {
         label={<span className={cn(task.done && 'text-slate-500 line-through')}>{task.title}</span>}
         checked={task.done}
         onChange={() => toggleTask.mutate({ done: !task.done })}
-        disabled={toggleTask.isPending}
       />
       {toggleTask.isError && (
         <p role="alert" className="text-sm text-red-600">
