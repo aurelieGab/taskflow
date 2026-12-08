@@ -5,8 +5,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 export function useToggleTask(projectId: string, taskId: string) {
   const queryClient = useQueryClient()
   const queryKey = ['tasks', projectId]
+  const mutationKey = ['toggleTask', projectId]
 
   return useMutation({
+    mutationKey,
     mutationFn: (input: UpdateTaskInput) => updateTask(projectId, taskId, input),
     onMutate: async (input) => {
       // Cancel any refetch
