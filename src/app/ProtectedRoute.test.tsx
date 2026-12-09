@@ -11,7 +11,7 @@ describe('ProtectedRoute', () => {
   it("affiche la page quand l'utilisateur est connecté", async () => {
     server.use(
       http.get(`${import.meta.env.VITE_API_URL}/me`, () =>
-        HttpResponse.json({ id: '1', email: 'aurelie@taskflow.dev', name: 'Aurélie' }),
+        HttpResponse.json({ id: '1', email: 'aurelie@taskflow.dev', name: 'Aurélie Gabai' }),
       ),
     )
 
@@ -51,7 +51,7 @@ describe('ProtectedRoute', () => {
   it('redirige vers /login quand la session expire', async () => {
     server.use(
       http.get(`${import.meta.env.VITE_API_URL}/me`, () =>
-        HttpResponse.json({ id: '1', email: 'aurelie@taskflow.dev', name: 'Aurélie' }),
+        HttpResponse.json({ id: '1', email: 'aurelie@taskflow.dev', name: 'Aurélie Gabai' }),
       ),
       http.get(`${import.meta.env.VITE_API_URL}/projects`, () =>
         HttpResponse.json({ message: 'Non authentifié' }, { status: 401 }),

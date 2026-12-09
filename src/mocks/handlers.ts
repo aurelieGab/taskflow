@@ -10,7 +10,7 @@ const API = import.meta.env.VITE_API_URL
 
 const SESSION_KEY = 'user'
 
-const saveSession = (user: User) => {
+export const saveSession = (user: User) => {
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(user))
 }
 
@@ -76,7 +76,7 @@ const users = [
     id: '1',
     email: 'aurelie@taskflow.dev',
     password: 'motdepasse',
-    name: 'Aurélie',
+    name: 'Aurélie Gabai',
   },
 ]
 

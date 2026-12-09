@@ -2,36 +2,38 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { ProjectsPage } from '@/routes/ProjectsPage'
 import { ProjectDetailPage } from '@/routes/ProjectDetailPage'
 import { NotFoundPage } from '@/routes/NotFoundPage'
-import { Layout } from './Layout'
+import { AppLayout } from './AppLayout'
 import { ProtectedRoute } from './ProtectedRoute'
 import { LoginPage } from '@/routes/LoginPage'
+import { PublicLayout } from '@/app/PublicLayout'
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <Layout />,
+    element: <PublicLayout />,
     children: [
-      { path: 'login', element: <LoginPage /> },
+      { path: '/login', element: <LoginPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    element: <ProtectedRoute />,
+    children: [
       {
-        element: <ProtectedRoute />,
+        element: <AppLayout />,
         children: [
           {
-            index: true,
+            path: '/',
             element: <Navigate to="projects" replace />,
           },
           {
-            path: 'projects',
+            path: '/projects',
             element: <ProjectsPage />,
           },
           {
-            path: 'projects/:projectId',
+            path: '/projects/:projectId',
             element: <ProjectDetailPage />,
           },
         ],
-      },
-      {
-        path: '*',
-        element: <NotFoundPage />,
       },
     ],
   },
