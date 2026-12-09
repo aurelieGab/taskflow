@@ -19,6 +19,15 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-wrap">
+      <a
+        href="#content"
+        className={cn(
+          focusClasses,
+          'sr-only rounded-xl bg-lemon font-semibold text-ink shadow-lg focus:not-sr-only focus:fixed focus:top-4 focus:right-8 focus:z-50 focus:px-5 focus:py-3',
+        )}
+      >
+        Aller au contenu
+      </a>
       <nav
         aria-label="Navigation principale"
         className="flex flex-[1_1_256px] flex-col gap-7 bg-ink px-4 py-7 text-paper"
@@ -145,7 +154,11 @@ export function AppLayout() {
         )}
       </nav>
 
-      <main id="content" className="min-w-0 flex-[999_1_560px] px-6 py-10 lg:px-14">
+      <main
+        id="content"
+        tabIndex={-1}
+        className="min-w-0 flex-[999_1_560px] px-6 py-10 focus:outline-none lg:px-14"
+      >
         <Outlet />
       </main>
     </div>
