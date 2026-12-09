@@ -48,4 +48,11 @@ describe('AppLayout', () => {
       expect(screen.queryByRole('button', { name: 'Se déconnecter' })).not.toBeInTheDocument()
     })
   })
+
+  it('propose un lien d’évitement en premier élément focusable', async () => {
+    const user = userEvent.setup()
+    renderLayoutAt('/projects')
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Aller au contenu' })).toHaveFocus()
+  })
 })
