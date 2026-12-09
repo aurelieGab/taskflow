@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { useProjects } from '../hooks/useProjects'
 import { Button } from '@/shared/ui/button'
+import { Input } from '@/shared/ui/input'
 
 const PAGE_SIZE = 6
 const gridClassName = 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'
@@ -71,15 +72,12 @@ export function ProjectList() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4 md:flex-row">
         <div className="flex flex-1 flex-col gap-1">
-          <label htmlFor="search" className="text-sm font-bold">
-            Rechercher un projet
-          </label>
-          <input
-            id="search"
+          <Input
+            label="Rechercher un projet"
             type="search"
             value={search}
             onChange={(e) => updateSearchParams('q', e.target.value, true)}
-            className="h-11 w-full rounded-md border border-slate-200 p-2 outline-hidden focus:ring-2 focus:ring-blue-500"
+            hideLabel
           />
         </div>
         <div className="flex flex-col gap-1">
