@@ -5,6 +5,7 @@ type InputProps = ComponentPropsWithRef<'input'> & {
   label: ReactNode
   helpText?: ReactNode
   errorText?: ReactNode
+  hideLabel?: boolean
 }
 
 export function Input({
@@ -13,6 +14,7 @@ export function Input({
   helpText,
   errorText,
   className,
+  hideLabel,
   'aria-describedby': ariaDescribedBy,
   ...props
 }: InputProps) {
@@ -28,7 +30,10 @@ export function Input({
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <label htmlFor={inputId} className="text-sm font-semibold text-ink">
+      <label
+        htmlFor={inputId}
+        className={cn('text-sm font-semibold text-ink', hideLabel && 'sr-only')}
+      >
         {label}
       </label>
       <input
