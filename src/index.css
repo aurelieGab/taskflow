@@ -1,3 +1,43 @@
 @import 'tailwindcss';
 
 @custom-variant current-link (&[aria-current="page"]);
+
+@theme {
+  /* Neutrals */
+  --color-ink: #1b1a21; /* main text, buttons, sidebar */
+  --color-ink-soft: #3e3b46; /* secondary text */
+  --color-ink-muted: #6a6773; /* completed tasks */
+  --color-paper: #f7f5f0; /* page background */
+  --color-subtle: #edeae3; /* filter background */
+  --color-line: #eeece6; /* separators */
+  --color-line-strong: #8f8b82; /* field and checkbox borders */
+
+  /* Brand */
+  --color-lilac-100: #e7e0ff;
+  --color-lilac-500: #6d5ae6;
+  --color-lilac-800: #3b2b9e;
+  --color-lemon: #f5e35b;
+
+  /* Feedback */
+  --color-success-100: #d6f3e4;
+  --color-success-800: #0f5a3b;
+  --color-danger-100: #fde6e4;
+  --color-danger-700: #b42318;
+  --color-warning-100: #fdefd9;
+  --color-warning-700: #9a4a06;
+
+  --font-display: 'Bricolage Grotesque', sans-serif;
+  --font-sans: Inter, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+}
