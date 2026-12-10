@@ -30,6 +30,11 @@
 
   --font-display: 'Bricolage Grotesque', sans-serif;
   --font-sans: Inter, sans-serif;
+
+  --text-display: 3.25rem; /* 52px */
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 800;
 }
 
 @layer base {
