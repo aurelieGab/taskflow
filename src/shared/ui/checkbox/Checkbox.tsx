@@ -15,7 +15,7 @@ export function Checkbox({ id, label, className, ...props }: CheckboxProps) {
         <input
           type="checkbox"
           id={inputId}
-          className="peer size-6 appearance-none rounded-lg border-2 border-line-strong checked:border-ink checked:bg-ink hover:not-disabled:cursor-pointer hover:not-disabled:not-checked:border-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-lilac-500 disabled:bg-subtle disabled:opacity-50 disabled:checked:bg-ink"
+          className="peer size-6 appearance-none rounded-lg border-2 border-line-strong checked:border-ink checked:bg-ink hover:not-disabled:cursor-pointer hover:not-disabled:not-checked:border-ink disabled:bg-subtle disabled:opacity-50 disabled:checked:bg-ink"
           {...props}
         />
         <svg
