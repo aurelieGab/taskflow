@@ -1,0 +1,70 @@
+import { TaskItem } from '@/features/tasks/components/TaskItem'
+import type { Task } from '@/features/tasks/types'
+import { cn } from '@/shared/lib/cn'
+
+import { useId, useState } from 'react'
+
+type TaskGroupProps = {
+  tasks: Task[]
+  title: string
+  projectId: string
+  defaultOpen?: boolean
+  emptyMessage?: string
+}
+
+export function TaskGroup({
+  title,
+  tasks,
+  projectId,
+  defaultOpen = false,
+  emptyMessage,
+}: TaskGroupProps) {
+  const [isOpen, setIsOpen] = useState(defaultOpen)
+  const contentId = useId()
+
+  if (tasks.length === 0 && !emptyMessage) return null
+
+  return (
+    <div>
+      <h3>
+        <button
+          type="button"
+          className="flex min-h-11 items-center gap-3.5 rounded-lg pr-2"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          aria-controls={contentId}
+        >
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={cn('transition-transform duration-200', !isOpen && '-rotate-90')}
+          >
+            <path d="M5 8l5 5 5-5"></path>
+          </svg>
+          <span className="text-subtitle">{title}</span>
+          <span className="flex size-7.5 items-center justify-center rounded-full bg-lilac-100 px-2 font-bold text-lilac-800">
+            {tasks.length}
+          </span>
+        </button>
+      </h3>
+      <div id={contentId} hidden={!isOpen}>
+        {tasks.length === 0 ? (
+          <p className="rounded-2xl bg-white px-5 py-4 shadow-card">{emptyMessage}</p>
+        ) : (
+          <ul className="rounded-2xl bg-white px-5 py-1 shadow-card">
+            {tasks.map((task) => (
+              <TaskItem key={task.id} projectId={projectId} task={task} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}

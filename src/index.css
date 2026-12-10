@@ -35,6 +35,17 @@
   --text-display--line-height: 1;
   --text-display--letter-spacing: -0.045em;
   --text-display--font-weight: 800;
+
+  --text-title: 2.125rem; /* 34px */
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 800;
+
+  --text-subtitle: 1.625rem; /* 26px */
+  --text-subtitle--line-height: 1;
+  --text-subtitle--font-weight: 800;
+
+  --shadow-card: 0 1px 2px rgb(27 26 33 / 0.05), 0 10px 30px -20px rgb(27 26 33 / 0.25);
 }
 
 @layer base {
