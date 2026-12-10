@@ -25,7 +25,7 @@ export function ProjectHeader({ projectId }: ProjectHeaderProps) {
     <header className="flex flex-col gap-8">
       <Link
         to="/projects"
-        className="flex min-h-8 items-center gap-2.5 self-start rounded-lg pr-2 pl-1 font-medium text-ink hover:text-ink-muted focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-lilac-500"
+        className="flex min-h-8 items-center gap-2.5 self-start rounded-lg pr-2 pl-1 font-medium text-ink hover:text-ink-muted"
       >
         <svg
           aria-hidden="true"

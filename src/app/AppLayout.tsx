@@ -2,7 +2,6 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { useMe } from '@/features/auth/hooks/useMe'
 import { useLogout } from '@/features/auth/hooks/useLogout'
 import { useProjects } from '@/features/projects/hooks/useProjects'
-import { cn } from '@/shared/lib/cn'
 import { getInitials } from '@/shared/lib/getInitials'
 
 const MAX_SIDEBAR_PROJECTS = 5
@@ -14,17 +13,11 @@ export function AppLayout() {
   const visibleProjects = projects.data?.slice(0, MAX_SIDEBAR_PROJECTS) ?? []
   const hasMore = (projects.data?.length ?? 0) > MAX_SIDEBAR_PROJECTS
 
-  const focusClasses =
-    'focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-lilac-500'
-
   return (
     <div className="flex min-h-screen flex-wrap">
       <a
         href="#content"
-        className={cn(
-          focusClasses,
-          'sr-only rounded-xl bg-lemon font-semibold text-ink shadow-lg focus:not-sr-only focus:fixed focus:top-4 focus:right-8 focus:z-50 focus:px-5 focus:py-3',
-        )}
+        className="sr-only rounded-xl bg-lemon font-semibold text-ink shadow-lg focus:not-sr-only focus:fixed focus:top-4 focus:right-8 focus:z-50 focus:px-5 focus:py-3"
       >
         Aller au contenu
       </a>
@@ -34,10 +27,7 @@ export function AppLayout() {
       >
         <Link
           to="/projects"
-          className={cn(
-            focusClasses,
-            'flex items-center gap-3 rounded-lg font-display text-2xl font-extrabold tracking-tight',
-          )}
+          className="flex items-center gap-3 rounded-lg font-display text-2xl font-extrabold tracking-tight"
         >
           <span className="flex size-10 items-center justify-center rounded-lg bg-lemon text-ink">
             <svg
@@ -59,10 +49,7 @@ export function AppLayout() {
 
         <NavLink
           to="/projects"
-          className={cn(
-            focusClasses,
-            'flex items-center gap-3 rounded-lg px-3.5 py-3 font-medium hover:bg-ink-soft current-link:bg-lemon current-link:text-ink',
-          )}
+          className="flex items-center gap-3 rounded-lg px-3.5 py-3 font-medium hover:bg-ink-soft current-link:bg-lemon current-link:text-ink"
           end
         >
           <svg
@@ -90,10 +77,7 @@ export function AppLayout() {
                 <li key={project.id}>
                   <NavLink
                     to={`/projects/${project.id}`}
-                    className={cn(
-                      focusClasses,
-                      'flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium hover:bg-ink-soft current-link:bg-ink-soft',
-                    )}
+                    className="flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium hover:bg-ink-soft current-link:bg-ink-soft"
                   >
                     <span aria-hidden="true" className="size-2.5 rounded-sm bg-lilac-500"></span>
                     {project.name}
@@ -105,10 +89,7 @@ export function AppLayout() {
           {hasMore && (
             <Link
               to="/projects"
-              className={cn(
-                focusClasses,
-                'flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium hover:bg-ink-soft',
-              )}
+              className="flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium hover:bg-ink-soft"
             >
               Voir tous les projets
             </Link>
@@ -129,10 +110,7 @@ export function AppLayout() {
             </div>
             <button
               onClick={() => logout.mutate()}
-              className={cn(
-                focusClasses,
-                'flex size-11 items-center justify-center rounded-xl text-subtle/80 hover:bg-white/10 hover:text-white',
-              )}
+              className="flex size-11 items-center justify-center rounded-xl text-subtle/80 hover:bg-white/10 hover:text-white"
               aria-label="Se déconnecter"
               type="button"
             >

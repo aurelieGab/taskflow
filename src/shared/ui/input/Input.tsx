@@ -38,7 +38,7 @@ export function Input({
       </label>
       <input
         id={inputId}
-        className="h-12 rounded-xl border border-line-strong bg-white px-4 text-[15px] text-ink placeholder:text-ink-muted focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-lilac-500 disabled:cursor-not-allowed disabled:bg-subtle disabled:opacity-50 aria-invalid:border-danger-700 aria-invalid:focus-visible:outline-danger-700"
+        className="h-12 rounded-xl border border-line-strong bg-white px-4 text-[15px] text-ink placeholder:text-ink-muted disabled:cursor-not-allowed disabled:bg-subtle disabled:opacity-50 aria-invalid:border-danger-700 aria-invalid:focus-visible:outline-danger-700"
         aria-describedby={describedBy}
         aria-invalid={!!errorText}
         {...props}

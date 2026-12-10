@@ -88,7 +88,7 @@ export function ProjectList() {
             id="sort"
             onChange={(e) => updateSearchParams('sort', e.target.value)}
             value={sort}
-            className="h-11 rounded-md border border-slate-200 p-2 outline-hidden focus:ring-2 focus:ring-blue-500"
+            className="h-11 rounded-md border border-slate-200 p-2"
           >
             <option value="recent">Plus récents</option>
             <option value="oldest">Plus anciens</option>
@@ -112,7 +112,7 @@ export function ProjectList() {
               <li key={project.id}>
                 <Link
                   to={`/projects/${project.id}`}
-                  className="block rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                  className="block rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-blue-500"
                 >
                   <h2 className="text-lg font-bold">{project.name}</h2>
                   <p className="text-sm text-slate-500">{project.description}</p>
