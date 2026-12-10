@@ -1,40 +1,34 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { server } from '@/mocks/node'
-import { http, HttpResponse } from 'msw/http'
+import { http, HttpResponse } from 'msw'
 import type { Task } from '@/features/tasks/types'
 import { TaskList } from '@/features/tasks/components/TaskList'
 import { renderWithProviders } from '@/test/renderWithProviders'
+import userEvent from '@testing-library/user-event'
+import { makeTask } from '@/test/factories'
 
 describe('TaskList', () => {
   it("affiche les tâches de l'id demandé", async () => {
+    const user = userEvent.setup()
     const projectId = '25'
-    const testTask: Task[] = [
-      {
-        id: '1',
-        projectId,
-        title: 'Créer la maquette',
-        done: true,
-        createdAt: '2026-11-03T09:00:00.000Z',
-      },
-      {
-        id: '2',
-        projectId,
-        title: 'Écrire les tests',
-        done: false,
-        createdAt: '2026-11-06T09:00:00.000Z',
-      },
+    const testTasks: Task[] = [
+      makeTask({ title: 'Créer la maquette', done: true, projectId }),
+      makeTask({ title: 'Écrire les tests', projectId }),
     ]
     server.use(
       http.get(`${import.meta.env.VITE_API_URL}/projects/${projectId}/tasks`, () => {
-        return HttpResponse.json(testTask)
+        return HttpResponse.json(testTasks)
       }),
     )
 
     renderWithProviders(<TaskList projectId={projectId} />)
 
+    await user.click(await screen.findByRole('button', { name: /Terminées/ }))
+
     expect(await screen.findByRole('checkbox', { name: 'Créer la maquette' })).toBeChecked()
-    expect(await screen.findByRole('checkbox', { name: 'Écrire les tests' })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Écrire les tests' })).not.toBeChecked()
+    expect(await screen.findByText('1 terminée sur 2')).toBeInTheDocument()
   })
 
   it("affiche le message 'Impossible de charger les tâches' si l'API rencontre une erreur", async () => {
@@ -74,5 +68,28 @@ describe('TaskList', () => {
     renderWithProviders(<TaskList projectId={projectId} />)
 
     expect(await screen.findByText('Aucune tâche pour ce projet')).toBeInTheDocument()
+  })
+
+  it("replie un groupe lorsque l'on clique dessus", async () => {
+    const user = userEvent.setup()
+    const projectId = '25'
+    const testTasks: Task[] = [makeTask({ title: 'Créer la maquette', projectId })]
+    server.use(
+      http.get(`${import.meta.env.VITE_API_URL}/projects/${projectId}/tasks`, () => {
+        return HttpResponse.json(testTasks)
+      }),
+    )
+
+    renderWithProviders(<TaskList projectId={projectId} />)
+
+    const button = await screen.findByRole('button', { name: /À faire/ })
+
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('checkbox', { name: 'Créer la maquette' })).toBeInTheDocument()
+
+    await user.click(button)
+
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('checkbox', { name: 'Créer la maquette' })).not.toBeInTheDocument()
   })
 })

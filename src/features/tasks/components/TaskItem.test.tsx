@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { server } from '@/mocks/node'
-import { http, HttpResponse } from 'msw/http'
+import { http, HttpResponse } from 'msw'
 import { TaskList } from '@/features/tasks/components/TaskList'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import userEvent from '@testing-library/user-event'
@@ -14,11 +14,10 @@ describe('TaskItem', () => {
     renderWithProviders(<TaskList projectId={projectId} />)
 
     const checkbox = await screen.findByRole('checkbox', { name: 'Écrire les tests' })
-    expect(checkbox).not.toBeChecked()
-
     await user.click(checkbox)
 
-    await waitFor(() => expect(checkbox).toBeChecked())
+    await user.click(await screen.findByRole('button', { name: /Terminées/ }))
+    expect(await screen.findByRole('checkbox', { name: 'Écrire les tests' })).toBeChecked()
   })
 
   it("affiche un message d'erreur lors d'une erreur serveur", async () => {
@@ -30,6 +29,8 @@ describe('TaskItem', () => {
     )
 
     renderWithProviders(<TaskList projectId="25" />)
+
+    await user.click(await screen.findByRole('button', { name: /Terminées/ }))
     const checkbox = await screen.findByRole('checkbox', { name: 'Créer la maquette' })
 
     await user.click(checkbox)

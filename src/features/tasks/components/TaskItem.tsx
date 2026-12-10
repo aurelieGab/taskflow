@@ -17,11 +17,6 @@ export function TaskItem({ projectId, task }: TaskItemProps) {
         checked={task.done}
         onChange={() => toggleTask.mutate({ done: !task.done })}
       />
-      {toggleTask.isError && (
-        <p role="alert" className="text-sm text-red-600">
-          Impossible de modifier la tâche
-        </p>
-      )}
     </li>
   )
 }
