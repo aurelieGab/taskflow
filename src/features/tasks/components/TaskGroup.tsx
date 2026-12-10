@@ -79,7 +79,7 @@ export function TaskGroup({
         {tasks.length === 0 ? (
           <p className="rounded-2xl bg-white px-5 py-4 shadow-card">{emptyMessage}</p>
         ) : (
-          <ul ref={listRef} className="rounded-2xl bg-white px-5 py-1 shadow-card">
+          <ul ref={listRef} className="overflow-hidden rounded-2xl bg-white shadow-card">
             {tasks.map((task, index) => (
               <TaskItem
                 key={task.id}
