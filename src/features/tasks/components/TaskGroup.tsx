@@ -2,7 +2,7 @@ import { TaskItem } from '@/features/tasks/components/TaskItem'
 import type { Task } from '@/features/tasks/types'
 import { cn } from '@/shared/lib/cn'
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 type TaskGroupProps = {
   tasks: Task[]
@@ -22,6 +22,26 @@ export function TaskGroup({
   const [isOpen, setIsOpen] = useState(defaultOpen)
   const contentId = useId()
 
+  const listRef = useRef<HTMLUListElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const focusIndexRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    const index = focusIndexRef.current
+    if (index === null) return
+    focusIndexRef.current = null
+
+    const checkboxes = listRef.current?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
+    const target = checkboxes?.[Math.min(index, checkboxes.length - 1)]
+
+    if (target) target.focus()
+    else buttonRef.current?.focus()
+  }, [tasks.length])
+
+  const handleToggle = (index: number) => {
+    focusIndexRef.current = index
+  }
+
   if (tasks.length === 0 && !emptyMessage) return null
 
   return (
@@ -29,6 +49,7 @@ export function TaskGroup({
       <h3>
         <button
           type="button"
+          ref={buttonRef}
           className="flex min-h-11 items-center gap-3.5 rounded-lg pr-2"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
@@ -58,9 +79,14 @@ export function TaskGroup({
         {tasks.length === 0 ? (
           <p className="rounded-2xl bg-white px-5 py-4 shadow-card">{emptyMessage}</p>
         ) : (
-          <ul className="rounded-2xl bg-white px-5 py-1 shadow-card">
-            {tasks.map((task) => (
-              <TaskItem key={task.id} projectId={projectId} task={task} />
+          <ul ref={listRef} className="rounded-2xl bg-white px-5 py-1 shadow-card">
+            {tasks.map((task, index) => (
+              <TaskItem
+                key={task.id}
+                projectId={projectId}
+                task={task}
+                onToggle={() => handleToggle(index)}
+              />
             ))}
           </ul>
         )}

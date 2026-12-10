@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { server } from '@/mocks/node'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import type { Task } from '@/features/tasks/types'
 import { TaskList } from '@/features/tasks/components/TaskList'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -91,5 +91,71 @@ describe('TaskList', () => {
 
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('checkbox', { name: 'Créer la maquette' })).not.toBeInTheDocument()
+  })
+
+  it('lorsque je coche une checkbox le focus se met sur la suivante', async () => {
+    const user = userEvent.setup()
+    const projectId = '25'
+    const testTasks: Task[] = [
+      makeTask({ title: 'Créer la maquette', projectId }),
+      makeTask({ title: 'Écrire les tests', projectId }),
+    ]
+
+    // Keep the PATCH pending so the task stays in its optimistic position
+    // (moved to the other group) while we check where the focus went.
+    server.use(
+      http.get(`${import.meta.env.VITE_API_URL}/projects/${projectId}/tasks`, () =>
+        HttpResponse.json(testTasks),
+      ),
+      http.patch(
+        `${import.meta.env.VITE_API_URL}/projects/${projectId}/tasks/:taskId`,
+        async () => {
+          await delay('infinite')
+          return HttpResponse.json({})
+        },
+      ),
+    )
+
+    renderWithProviders(<TaskList projectId={projectId} />)
+
+    const checkbox = await screen.findByRole('checkbox', { name: 'Créer la maquette' })
+
+    await user.click(checkbox)
+
+    await waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: 'Écrire les tests' })).toHaveFocus(),
+    )
+  })
+
+  it("lorsqu'il y a une seule checkbox et que je la coche le focus se met sur le bouton du groupe", async () => {
+    const user = userEvent.setup()
+    const projectId = '25'
+    const testTasks: Task[] = [
+      makeTask({ title: 'Créer la maquette', done: true, projectId }),
+      makeTask({ title: 'Écrire les tests', projectId }),
+    ]
+
+    // Keep the PATCH pending so the task stays in its optimistic position
+    // (moved to the other group) while we check where the focus went.
+    server.use(
+      http.get(`${import.meta.env.VITE_API_URL}/projects/${projectId}/tasks`, () =>
+        HttpResponse.json(testTasks),
+      ),
+      http.patch(
+        `${import.meta.env.VITE_API_URL}/projects/${projectId}/tasks/:taskId`,
+        async () => {
+          await delay('infinite')
+          return HttpResponse.json({})
+        },
+      ),
+    )
+
+    renderWithProviders(<TaskList projectId={projectId} />)
+
+    const checkbox = await screen.findByRole('checkbox', { name: 'Écrire les tests' })
+
+    await user.click(checkbox)
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /À faire/ })).toHaveFocus())
   })
 })

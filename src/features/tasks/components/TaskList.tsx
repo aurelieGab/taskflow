@@ -56,7 +56,12 @@ export function TaskList({ projectId }: TaskListProps) {
           defaultOpen
           emptyMessage="Tout est fait 🎉"
         />
-        <TaskGroup tasks={doneTasks} title="Terminées" projectId={projectId} />
+        <TaskGroup
+          tasks={doneTasks}
+          title="Terminées"
+          projectId={projectId}
+          emptyMessage="Aucune tâche terminée pour l'instant"
+        />
       </>
     )
   }
