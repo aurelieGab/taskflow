@@ -24,7 +24,7 @@ describe('TaskList', () => {
 
     renderWithProviders(<TaskList projectId={projectId} />)
 
-    await user.click(await screen.findByRole('button', { name: /Terminées/ }))
+    await user.click(await screen.findByRole('button', { name: /^Terminées\s*\d+$/ }))
 
     expect(await screen.findByRole('checkbox', { name: 'Créer la maquette' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Écrire les tests' })).not.toBeChecked()
@@ -82,7 +82,7 @@ describe('TaskList', () => {
 
     renderWithProviders(<TaskList projectId={projectId} />)
 
-    const button = await screen.findByRole('button', { name: /À faire/ })
+    const button = await screen.findByRole('button', { name: /^À faire\s*\d+$/ })
 
     expect(button).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('checkbox', { name: 'Créer la maquette' })).toBeInTheDocument()
@@ -156,6 +156,60 @@ describe('TaskList', () => {
 
     await user.click(checkbox)
 
-    await waitFor(() => expect(screen.getByRole('button', { name: /À faire/ })).toHaveFocus())
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^À faire\s*\d+$/ })).toHaveFocus(),
+    )
+  })
+
+  it("fait disparaître l'autre groupe et met aria-pressed à true lorsque je clique sur un bouton filtre", async () => {
+    const user = userEvent.setup()
+
+    renderWithProviders(<TaskList projectId="25" />)
+
+    const button = await screen.findByRole('button', { name: 'Terminées' })
+
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+
+    const buttonGroup = await screen.findByRole('button', { name: /^À faire\s*\d+$/ })
+    expect(buttonGroup).toBeInTheDocument()
+
+    await user.click(button)
+
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /^Terminées\s*\d+$/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(buttonGroup).not.toBeInTheDocument()
+  })
+
+  it("affiche le groupe dont le nom du filtre est dans l'url", async () => {
+    renderWithProviders(<TaskList projectId="25" />, ['/?filter=done'])
+
+    const button = await screen.findByRole('button', { name: /^Terminées\s*\d+$/ })
+
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(button).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^À faire\s*\d+$/ })).not.toBeInTheDocument()
+  })
+
+  it("affiche tous les groupes si pas de filtre dans l'url", async () => {
+    renderWithProviders(<TaskList projectId="25" />)
+
+    const buttonDone = await screen.findByRole('button', { name: /^Terminées\s*\d+$/ })
+    const buttonTodo = screen.getByRole('button', { name: /^À faire\s*\d+$/ })
+
+    expect(buttonTodo).toHaveAttribute('aria-expanded', 'true')
+    expect(buttonDone).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it("affiche tous les groupes si le filtre de l'url est inconnu", async () => {
+    renderWithProviders(<TaskList projectId="25" />, ['/?filter=filtreinconnu'])
+
+    const buttonDone = await screen.findByRole('button', { name: /^Terminées\s*\d+$/ })
+    const buttonTodo = screen.getByRole('button', { name: /^À faire\s*\d+$/ })
+
+    expect(buttonTodo).toHaveAttribute('aria-expanded', 'true')
+    expect(buttonDone).toHaveAttribute('aria-expanded', 'false')
   })
 })

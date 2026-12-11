@@ -3,10 +3,19 @@ import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { cn } from '@/shared/lib/cn'
 import { ApiError } from '@/shared/lib/httpClient'
 import { useMutationState } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router'
 
 type TaskListProps = {
   projectId: string
 }
+
+type TaskFilter = 'all' | 'todo' | 'done'
+
+const FILTERS: { value: TaskFilter; label: string }[] = [
+  { value: 'all', label: 'Toutes' },
+  { value: 'todo', label: 'À faire' },
+  { value: 'done', label: 'Terminées' },
+]
 
 export function TaskList({ projectId }: TaskListProps) {
   const tasks = useTasks(projectId)
@@ -18,10 +27,24 @@ export function TaskList({ projectId }: TaskListProps) {
 
   const lastToggleFailed = toggleStatuses.at(-1) === 'error'
 
+  const [searchParams, setSearchParams] = useSearchParams()
+
   const todoTasks = tasks.data?.filter((task) => !task.done) ?? []
   const doneTasks = tasks.data?.filter((task) => task.done) ?? []
   const doneCount = doneTasks.length
   const totalCount = tasks.data?.length
+
+  const filterParam = searchParams.get('filter')
+  const activeFilter: TaskFilter =
+    filterParam === 'todo' || filterParam === 'done' ? filterParam : 'all'
+
+  const handleFilter = (value: TaskFilter) => {
+    setSearchParams((prev) => {
+      if (value === 'all') prev.delete('filter')
+      else prev.set('filter', value)
+      return prev
+    })
+  }
 
   function renderContent() {
     if (tasks.isPending) return null
@@ -49,34 +72,60 @@ export function TaskList({ projectId }: TaskListProps) {
 
     return (
       <>
-        <TaskGroup
-          tasks={todoTasks}
-          title="À faire"
-          projectId={projectId}
-          defaultOpen
-          emptyMessage="Tout est fait 🎉"
-        />
-        <TaskGroup
-          tasks={doneTasks}
-          title="Terminées"
-          projectId={projectId}
-          emptyMessage="Aucune tâche terminée pour l'instant"
-        />
+        {activeFilter !== 'done' && (
+          <TaskGroup
+            key={`todo-${activeFilter}`}
+            tasks={todoTasks}
+            title="À faire"
+            projectId={projectId}
+            defaultOpen
+            emptyMessage="Tout est fait 🎉"
+          />
+        )}
+        {activeFilter !== 'todo' && (
+          <TaskGroup
+            key={`done-${activeFilter}`}
+            tasks={doneTasks}
+            title="Terminées"
+            projectId={projectId}
+            defaultOpen={activeFilter === 'done'}
+            emptyMessage="Aucune tâche terminée pour l'instant"
+          />
+        )}
       </>
     )
   }
 
   return (
     <section aria-labelledby="tasks-title" className="flex flex-col gap-3.5">
-      <div className="flex items-center gap-4.5">
-        <h2 id="tasks-title" className="text-title">
-          Tâches
-        </h2>
-        {tasks.data && (
-          <p className="rounded-full bg-lilac-100 px-4 py-1.5 font-bold text-lilac-800">
-            {doneCount} {doneCount > 1 ? 'terminées' : 'terminée'} sur {totalCount}
-          </p>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-4.5">
+        <div className="flex items-center gap-4.5">
+          <h2 id="tasks-title" className="text-title">
+            Tâches
+          </h2>
+          {tasks.data && (
+            <p className="rounded-full bg-lilac-100 px-4 py-1.5 font-bold text-lilac-800">
+              {doneCount} {doneCount > 1 ? 'terminées' : 'terminée'} sur {totalCount}
+            </p>
+          )}
+        </div>
+        <div
+          role="group"
+          aria-label="Filtrer les tâches"
+          className="flex gap-1 rounded-2xl bg-subtle p-1.5"
+        >
+          {FILTERS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={activeFilter === option.value}
+              onClick={() => handleFilter(option.value)}
+              className="h-11 rounded-xl px-5.5 font-medium aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:shadow-sm"
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
       {renderContent()}
       <p
@@ -86,10 +135,10 @@ export function TaskList({ projectId }: TaskListProps) {
           !tasks.isPending && 'sr-only',
         )}
       >
-        {tasks.isPending ? 'Chargement des tâches...' : ''}
+        {tasks.isPending ? 'Chargement des tâches…' : ''}
       </p>
       {lastToggleFailed && (
-        <p role="alert" className="…">
+        <p role="alert" className="rounded-2xl bg-danger-100 p-4 text-danger-700">
           Impossible de modifier la tâche
         </p>
       )}

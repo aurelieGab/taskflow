@@ -16,7 +16,7 @@ describe('TaskItem', () => {
     const checkbox = await screen.findByRole('checkbox', { name: 'Écrire les tests' })
     await user.click(checkbox)
 
-    await user.click(await screen.findByRole('button', { name: /Terminées/ }))
+    await user.click(await screen.findByRole('button', { name: /^Terminées\s*\d+$/ }))
     expect(await screen.findByRole('checkbox', { name: 'Écrire les tests' })).toBeChecked()
   })
 
