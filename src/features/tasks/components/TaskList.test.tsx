@@ -212,4 +212,90 @@ describe('TaskList', () => {
     expect(buttonTodo).toHaveAttribute('aria-expanded', 'true')
     expect(buttonDone).toHaveAttribute('aria-expanded', 'false')
   })
+
+  it('met le focus sur le champ nouvelle tâche lors du clic sur le bouton Ajouter une tâche', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<TaskList projectId="25" />)
+
+    const button = await screen.findByRole('button', { name: 'Ajouter une tâche' })
+
+    await user.click(button)
+    const input = await screen.findByRole('textbox', { name: 'Nouvelle tâche' })
+    await waitFor(() => expect(input).toHaveFocus())
+  })
+
+  it("affiche la tâche créée et vide l'input préalablement rempli au clic sur Ajouter", async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<TaskList projectId="25" />)
+
+    const openFormbutton = await screen.findByRole('button', { name: 'Ajouter une tâche' })
+
+    await user.click(openFormbutton)
+
+    const button = await screen.findByRole('button', { name: 'Ajouter' })
+    const input = screen.getByRole('textbox', { name: 'Nouvelle tâche' })
+
+    await user.type(input, 'Finaliser le design')
+    await user.click(button)
+    expect(await screen.findByText('Finaliser le design')).toBeInTheDocument()
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Nouvelle tâche' })).toHaveValue(''),
+    )
+  })
+
+  it("affiche l'onglet à Faire ouvert ainsi que le champ Nouvelle tâche lors du clic sur Ajouter une tâche", async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<TaskList projectId="25" />, ['/?filter=done'])
+
+    const openFormbutton = await screen.findByRole('button', { name: 'Ajouter une tâche' })
+
+    await user.click(openFormbutton)
+
+    const filterButton = await screen.findByRole('button', { name: 'À faire' })
+    expect(filterButton).toHaveAttribute('aria-pressed', 'true')
+
+    const button = await screen.findByRole('button', { name: /^À faire\s*\d+$/ })
+
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+
+    expect(screen.getByRole('textbox', { name: 'Nouvelle tâche' })).toBeVisible()
+  })
+
+  it("affiche l'input Nouvelle tâche lors du clic sur le bouton Ajouter une tâche d'un projet sans tâche", async () => {
+    const user = userEvent.setup()
+    const projectId = '25'
+    server.use(
+      http.get(`${import.meta.env.VITE_API_URL}/projects/${projectId}/tasks`, () => {
+        return HttpResponse.json([])
+      }),
+    )
+
+    renderWithProviders(<TaskList projectId={projectId} />)
+
+    const openFormbutton = await screen.findByRole('button', { name: 'Ajouter une tâche' })
+
+    await user.click(openFormbutton)
+
+    const input = await screen.findByRole('textbox', { name: 'Nouvelle tâche' })
+
+    expect(input).toBeInTheDocument()
+  })
+
+  it("masque le formulaire lorsqu'on presse la touche Echap", async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<TaskList projectId="25" />)
+
+    const openFormbutton = await screen.findByRole('button', { name: 'Ajouter une tâche' })
+
+    await user.click(openFormbutton)
+    const input = await screen.findByRole('textbox', { name: 'Nouvelle tâche' })
+
+    await waitFor(() => expect(input).toHaveFocus())
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('textbox', { name: 'Nouvelle tâche' })).not.toBeInTheDocument()
+    expect(openFormbutton).toHaveFocus()
+  })
 })
