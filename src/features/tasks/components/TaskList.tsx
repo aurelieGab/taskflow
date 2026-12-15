@@ -1,8 +1,11 @@
+import { AddTaskForm } from '@/features/tasks/components/AddTaskForm'
 import { TaskGroup } from '@/features/tasks/components/TaskGroup'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { cn } from '@/shared/lib/cn'
 import { ApiError } from '@/shared/lib/httpClient'
+import { Button } from '@/shared/ui/button'
 import { useMutationState } from '@tanstack/react-query'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 type TaskListProps = {
@@ -19,6 +22,8 @@ const FILTERS: { value: TaskFilter; label: string }[] = [
 
 export function TaskList({ projectId }: TaskListProps) {
   const tasks = useTasks(projectId)
+  const [isAdding, setIsAdding] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   const toggleStatuses = useMutationState({
     filters: { mutationKey: ['toggleTask', projectId] },
@@ -46,6 +51,20 @@ export function TaskList({ projectId }: TaskListProps) {
     })
   }
 
+  const handleStartAdding = () => {
+    if (activeFilter === 'done') handleFilter('todo')
+    setIsAdding(true)
+  }
+
+  const handleCancelAdding = () => {
+    setIsAdding(false)
+    buttonRef.current?.focus()
+  }
+
+  const renderAddTaskForm = (className?: string) => (
+    <AddTaskForm projectId={projectId} onCancel={handleCancelAdding} className={className} />
+  )
+
   function renderContent() {
     if (tasks.isPending) return null
 
@@ -64,9 +83,13 @@ export function TaskList({ projectId }: TaskListProps) {
 
     if (totalCount === 0) {
       return (
-        <p className="rounded-lg border border-dashed border-slate-200 p-20 text-center text-slate-700">
-          Aucune tâche pour ce projet
-        </p>
+        <div className="rounded-lg bg-white p-6 shadow-card">
+          {isAdding ? (
+            renderAddTaskForm('border-0')
+          ) : (
+            <p className="text-center text-ink-soft">Aucune tâche pour ce projet</p>
+          )}
+        </div>
       )
     }
 
@@ -74,13 +97,15 @@ export function TaskList({ projectId }: TaskListProps) {
       <>
         {activeFilter !== 'done' && (
           <TaskGroup
-            key={`todo-${activeFilter}`}
+            key={`todo-${activeFilter}-${isAdding}`}
             tasks={todoTasks}
             title="À faire"
             projectId={projectId}
             defaultOpen
             emptyMessage="Tout est fait 🎉"
-          />
+          >
+            {isAdding && renderAddTaskForm()}
+          </TaskGroup>
         )}
         {activeFilter !== 'todo' && (
           <TaskGroup
@@ -109,22 +134,39 @@ export function TaskList({ projectId }: TaskListProps) {
             </p>
           )}
         </div>
-        <div
-          role="group"
-          aria-label="Filtrer les tâches"
-          className="flex gap-1 rounded-2xl bg-subtle p-1.5"
-        >
-          {FILTERS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={activeFilter === option.value}
-              onClick={() => handleFilter(option.value)}
-              className="h-11 rounded-xl px-5.5 font-medium aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:shadow-sm"
+        <div className="flex gap-3">
+          <div
+            role="group"
+            aria-label="Filtrer les tâches"
+            className="flex gap-1 rounded-2xl bg-subtle p-1.5"
+          >
+            {FILTERS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={activeFilter === option.value}
+                onClick={() => handleFilter(option.value)}
+                className="h-11 rounded-xl px-5.5 font-medium aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:shadow-sm"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <Button onClick={handleStartAdding} ref={buttonRef} className="h-14.5">
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
             >
-              {option.label}
-            </button>
-          ))}
+              <path d="M10 3v14M3 10h14" />
+            </svg>
+            Ajouter une tâche
+          </Button>
         </div>
       </div>
       {renderContent()}

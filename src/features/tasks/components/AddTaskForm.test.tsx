@@ -12,14 +12,14 @@ describe('AddTaskForm', () => {
     const user = userEvent.setup()
     renderWithProviders(
       <>
-        <AddTaskForm projectId="25" />
+        <AddTaskForm projectId="25" onCancel={() => {}} />
         <TaskList projectId="25" />
       </>,
     )
 
-    const titleInput = screen.getByLabelText('Ajouter une tâche')
+    const titleInput = screen.getByLabelText('Nouvelle tâche')
     await user.type(titleInput, 'Créer un composant')
-    await user.click(screen.getByRole('button', { name: 'Créer' }))
+    await user.click(screen.getByRole('button', { name: 'Ajouter' }))
 
     await waitFor(() => expect(titleInput).toHaveValue(''))
     expect(await screen.findByText('Créer un composant')).toBeInTheDocument()
@@ -37,9 +37,9 @@ describe('AddTaskForm', () => {
       }),
     )
 
-    renderWithProviders(<AddTaskForm projectId="25" />)
-    const titleInput = screen.getByLabelText('Ajouter une tâche')
-    await user.click(screen.getByRole('button', { name: 'Créer' }))
+    renderWithProviders(<AddTaskForm projectId="25" onCancel={() => {}} />)
+    const titleInput = screen.getByLabelText('Nouvelle tâche')
+    await user.click(screen.getByRole('button', { name: 'Ajouter' }))
 
     await waitFor(() => expect(titleInput).toHaveAccessibleDescription('Le titre est obligatoire'))
     expect(createTaskRequest).not.toHaveBeenCalled()
@@ -47,7 +47,7 @@ describe('AddTaskForm', () => {
 
   it("affiche le message 'Impossible d'ajouter la tâche' lorsque l'API renvoie une 500", async () => {
     const user = userEvent.setup()
-    renderWithProviders(<AddTaskForm projectId="25" />)
+    renderWithProviders(<AddTaskForm projectId="25" onCancel={() => {}} />)
 
     server.use(
       http.post(`${import.meta.env.VITE_API_URL}/projects/25/tasks`, () => {
@@ -55,9 +55,9 @@ describe('AddTaskForm', () => {
       }),
     )
 
-    const titleInput = screen.getByLabelText('Ajouter une tâche')
+    const titleInput = screen.getByLabelText('Nouvelle tâche')
     await user.type(titleInput, 'Créer un composant')
-    await user.click(screen.getByRole('button', { name: 'Créer' }))
+    await user.click(screen.getByRole('button', { name: 'Ajouter' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       "Impossible d'ajouter la tâche. Réessayez.",

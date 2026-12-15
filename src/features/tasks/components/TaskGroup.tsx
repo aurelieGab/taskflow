@@ -2,7 +2,7 @@ import { TaskItem } from '@/features/tasks/components/TaskItem'
 import type { Task } from '@/features/tasks/types'
 import { cn } from '@/shared/lib/cn'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 type TaskGroupProps = {
   tasks: Task[]
@@ -10,12 +10,14 @@ type TaskGroupProps = {
   projectId: string
   defaultOpen?: boolean
   emptyMessage?: string
+  children?: ReactNode
 }
 
 export function TaskGroup({
   title,
   tasks,
   projectId,
+  children,
   defaultOpen = false,
   emptyMessage,
 }: TaskGroupProps) {
@@ -75,11 +77,16 @@ export function TaskGroup({
           </span>
         </button>
       </h3>
-      <div id={contentId} hidden={!isOpen}>
+      <div
+        id={contentId}
+        hidden={!isOpen}
+        className="overflow-hidden rounded-2xl bg-white shadow-card"
+      >
+        {children}
         {tasks.length === 0 ? (
-          <p className="rounded-2xl bg-white px-5 py-4 shadow-card">{emptyMessage}</p>
+          !children && <p className="px-5 py-4">{emptyMessage}</p>
         ) : (
-          <ul ref={listRef} className="overflow-hidden rounded-2xl bg-white shadow-card">
+          <ul ref={listRef}>
             {tasks.map((task, index) => (
               <TaskItem
                 key={task.id}
