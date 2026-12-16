@@ -91,6 +91,7 @@ describe('ProjectList', () => {
     expect(await screen.findByText('TaskFlow 19')).toBeInTheDocument()
     expect(screen.queryByText('TaskFlow 25')).not.toBeInTheDocument()
   })
+
   it('revient à la page 1 quand on lance une recherche', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ProjectList />)
@@ -104,5 +105,36 @@ describe('ProjectList', () => {
     const search = screen.getByRole('searchbox', { name: 'Rechercher un projet' })
     await user.type(search, 'TaskFlow 1')
     expect(await screen.findByText('Page 1 sur 2')).toBeInTheDocument()
+  })
+
+  it("revient à la page 1 lorsqu'on clique sur Suivant puis Précédent", async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ProjectList />)
+    expect(await screen.findByText('TaskFlow 25')).toBeInTheDocument()
+
+    const btnNext = screen.getByRole('button', { name: 'Suivant' })
+    const btnPrev = screen.getByRole('button', { name: 'Précédent' })
+
+    await user.click(btnNext)
+    expect(await screen.findByText('Page 2 sur 5')).toBeInTheDocument()
+    await user.click(btnPrev)
+
+    expect(await screen.findByText('Page 1 sur 5')).toBeInTheDocument()
+    expect(await screen.findByText('TaskFlow 25')).toBeInTheDocument()
+  })
+
+  it('affiche de nouveau tous les projets quand on vide la recherche', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ProjectList />)
+    expect(await screen.findByText('TaskFlow 25')).toBeInTheDocument()
+
+    const search = screen.getByRole('searchbox', { name: 'Rechercher un projet' })
+    await user.type(search, 'TaskFlow 24')
+
+    expect(screen.queryByText('TaskFlow 25')).not.toBeInTheDocument()
+
+    await user.clear(search)
+
+    expect(await screen.findByText('TaskFlow 25')).toBeInTheDocument()
   })
 })
