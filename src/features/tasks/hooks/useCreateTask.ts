@@ -7,7 +7,11 @@ export function useCreateTask(projectId: string) {
 
   const mutation = useMutation({
     mutationFn: (input: CreateTaskInput) => createTask(projectId, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks', projectId] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tasks', projectId] }),
+        queryClient.invalidateQueries({ queryKey: ['projects'] }),
+      ]),
   })
 
   return mutation

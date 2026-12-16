@@ -298,4 +298,22 @@ describe('TaskList', () => {
     expect(screen.queryByRole('textbox', { name: 'Nouvelle tâche' })).not.toBeInTheDocument()
     expect(openFormbutton).toHaveFocus()
   })
+
+  it("affiche un message d'erreur lors d'une erreur serveur", async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.patch(`${import.meta.env.VITE_API_URL}/projects/:projectId/tasks/:taskId`, () => {
+        return new HttpResponse(null, { status: 500 })
+      }),
+    )
+
+    renderWithProviders(<TaskList projectId="25" />)
+
+    await user.click(await screen.findByRole('button', { name: /^Terminées\s*\d+$/ }))
+    const checkbox = await screen.findByRole('checkbox', { name: 'Créer la maquette' })
+
+    await user.click(checkbox)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de modifier la tâche')
+  })
 })

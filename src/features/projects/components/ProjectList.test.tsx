@@ -6,6 +6,7 @@ import { userEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { server } from '@/mocks/node'
 import type { Project } from '../types'
+import { makeProject } from '@/test/factories'
 
 describe('ProjectList', () => {
   it('affiche les noms des projets', async () => {
@@ -36,23 +37,17 @@ describe('ProjectList', () => {
   })
 
   it('chaque projet mène vers la page avec son id correspondant', async () => {
-    const testProjects: Project[] = [
-      {
-        id: '42',
-        name: 'Projet test',
-        description: 'Une description',
-        createdAt: '2026-01-01T00:00:00.000Z',
-      },
-    ]
+    const project = makeProject()
+    const projects: Project[] = [project]
 
     server.use(
-      http.get(`${import.meta.env.VITE_API_URL}/projects`, () => HttpResponse.json(testProjects)),
+      http.get(`${import.meta.env.VITE_API_URL}/projects`, () => HttpResponse.json(projects)),
     )
 
     renderWithProviders(<ProjectList />)
-    expect(await screen.findByRole('link', { name: 'Projet test' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: project.name })).toHaveAttribute(
       'href',
-      '/projects/42',
+      `/projects/${project.id}`,
     )
   })
 
@@ -81,6 +76,7 @@ describe('ProjectList', () => {
     expect(titles[0]?.textContent).toBe('TaskFlow 1')
     expect(titles[1]?.textContent).toBe('TaskFlow 2')
   })
+
   it('affiche 6 projets par page et passe à la page suivante', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ProjectList />)

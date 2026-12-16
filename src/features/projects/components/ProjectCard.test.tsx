@@ -18,19 +18,30 @@ describe('ProjectCard', () => {
     )
   })
 
-  it("affiche la description lorsqu'elle est définie", () => {
+  it('annonce la description puis la progression', () => {
     const project = makeProject()
     renderWithProviders(<ProjectCard project={project} />)
 
     expect(screen.getByRole('link', { name: project.name })).toHaveAccessibleDescription(
-      project.description,
+      'Description du project 3 sur 5 tâches',
     )
   })
 
-  it("n'affiche pas la description lorsqu'elle est vide", () => {
+  it("n'annonce que la progression quand la description est vide", () => {
     const project = makeProject({ description: '' })
     renderWithProviders(<ProjectCard project={project} />)
 
-    expect(screen.getByRole('link', { name: project.name })).not.toHaveAccessibleDescription()
+    expect(screen.getByRole('link', { name: project.name })).toHaveAccessibleDescription(
+      '3 sur 5 tâches',
+    )
+  })
+
+  it('accorde « tâche » au singulier', () => {
+    const project = makeProject({ description: '', taskCount: 1, doneTaskCount: 0 })
+    renderWithProviders(<ProjectCard project={project} />)
+
+    expect(screen.getByRole('link', { name: project.name })).toHaveAccessibleDescription(
+      '0 sur 1 tâche',
+    )
   })
 })

@@ -2,11 +2,10 @@ import { describe, it, vi, expect } from 'vitest'
 import { fetchProjects } from './projectsApi'
 import type { Project } from '../types'
 import { ApiError } from '@/shared/lib/httpClient'
+import { makeProject } from '@/test/factories'
 
 describe('fetchProjects', () => {
-  const projects: Project[] = [
-    { id: '1', name: 'TaskFlow', description: 'Mon projet', createdAt: '2026-11-09' },
-  ]
+  const projects: Project[] = [makeProject()]
   it('renvoie la liste des projets reçue du serveur', async () => {
     const fakeFetch = vi.fn()
 

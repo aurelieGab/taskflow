@@ -30,8 +30,9 @@ export function useToggleTask(projectId: string, taskId: string) {
     // Always refetch to sync with the server
     onSettled: () => {
       // only refetch when no other toggle is still running
-      if (queryClient.isMutating({ mutationKey: ['toggleTask', projectId] }) === 1) {
+      if (queryClient.isMutating({ mutationKey }) === 1) {
         queryClient.invalidateQueries({ queryKey })
+        queryClient.invalidateQueries({ queryKey: ['projects'] })
       }
     },
   })
