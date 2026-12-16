@@ -11,7 +11,12 @@ describe('ProtectedRoute', () => {
   it("affiche la page quand l'utilisateur est connecté", async () => {
     server.use(
       http.get(`${import.meta.env.VITE_API_URL}/me`, () =>
-        HttpResponse.json({ id: '1', email: 'aurelie@taskflow.dev', name: 'Aurélie Gabai' }),
+        HttpResponse.json({
+          id: '1',
+          email: 'aurelie@taskflow.dev',
+          firstName: 'Aurélie',
+          lastName: 'Gabai',
+        }),
       ),
     )
 
@@ -51,7 +56,12 @@ describe('ProtectedRoute', () => {
   it('redirige vers /login quand la session expire', async () => {
     server.use(
       http.get(`${import.meta.env.VITE_API_URL}/me`, () =>
-        HttpResponse.json({ id: '1', email: 'aurelie@taskflow.dev', name: 'Aurélie Gabai' }),
+        HttpResponse.json({
+          id: '1',
+          email: 'aurelie@taskflow.dev',
+          firstName: 'Aurélie',
+          lastName: 'Gabai',
+        }),
       ),
       http.get(`${import.meta.env.VITE_API_URL}/projects`, () =>
         HttpResponse.json({ message: 'Non authentifié' }, { status: 401 }),
@@ -69,5 +79,26 @@ describe('ProtectedRoute', () => {
     )
 
     expect(await screen.findByText('Page de connexion')).toBeInTheDocument()
+  })
+
+  it("affiche 'Impossible de charger votre profil' lorsque le serveur renvoie une 500", async () => {
+    server.use(
+      http.get(`${import.meta.env.VITE_API_URL}/me`, () =>
+        HttpResponse.json(null, { status: 500 }),
+      ),
+    )
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<p>Page de connexion</p>} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/projects" element={<p>Page des projets</p>} />
+        </Route>
+      </Routes>,
+      ['/projects'],
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de charger votre profil')
+    expect(screen.queryByText('Page de connexion')).not.toBeInTheDocument()
   })
 })
