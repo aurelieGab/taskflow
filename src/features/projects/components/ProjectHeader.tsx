@@ -19,7 +19,11 @@ export function ProjectHeader({ projectId }: ProjectHeaderProps) {
 
   if (!project || projects.isError) return <p>Ce projet n'existe pas</p>
 
-  const percent = getCompletionPercent(tasks.data ?? [])
+  const taskList = tasks.data ?? []
+
+  const doneTaskCount = taskList.filter((task) => task.done).length
+
+  const percent = getCompletionPercent(doneTaskCount, taskList.length)
 
   return (
     <header className="flex flex-col gap-8">

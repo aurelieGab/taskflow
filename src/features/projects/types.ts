@@ -3,4 +3,6 @@ export type Project = {
   name: string
   description: string
   createdAt: string
+  taskCount: number
+  doneTaskCount: number
 }

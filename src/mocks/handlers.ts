@@ -24,52 +24,51 @@ const removeSession = () => {
   sessionStorage.removeItem(SESSION_KEY)
 }
 
-const projects: Project[] = Array.from({ length: 25 }, (_, i) => ({
+type StoredProject = Omit<Project, 'taskCount' | 'doneTaskCount'>
+
+const projects: StoredProject[] = Array.from({ length: 25 }, (_, i) => ({
   id: String(i + 1),
   name: `TaskFlow ${i + 1}`,
   description: `Description du projet ${i + 1}`,
   createdAt: new Date(2026, 0, i + 1).toISOString(),
 }))
 
-const initialTasks: Task[] = [
-  {
-    id: '1',
-    projectId: '25',
-    title: 'Créer la maquette',
-    done: true,
+const seedTasks = (projectId: string, titles: string[], doneCount: number): Task[] =>
+  titles.map((title, i) => ({
+    id: `${projectId}-${i + 1}`,
+    projectId,
+    title,
+    done: i < doneCount,
     createdAt: '2026-11-03T09:00:00.000Z',
-  },
-  {
-    id: '2',
-    projectId: '25',
-    title: 'Écrire les tests',
-    done: false,
-    createdAt: '2026-11-05T14:30:00.000Z',
-  },
-  {
-    id: '3',
-    projectId: '24',
-    title: 'Configurer le router',
-    done: false,
-    createdAt: '2026-11-10T08:15:00.000Z',
-  },
-  {
-    id: '4',
-    projectId: '23',
-    title: 'Créer le composant',
-    done: false,
-    createdAt: '2026-11-12T16:45:00.000Z',
-  },
-  {
-    id: '5',
-    projectId: '22',
-    title: 'Appeler API',
-    done: false,
-    createdAt: '2026-11-18T11:00:00.000Z',
-  },
+  }))
+
+const initialTasks: Task[] = [
+  ...seedTasks('25', ['Créer la maquette', 'Écrire les tests'], 1),
+  ...seedTasks('24', ['Créer la maquette', 'Écrire les tests', 'Configurer le router'], 2),
+  ...seedTasks(
+    '23',
+    ['Créer le composant', 'Écrire les tests', 'Configurer le router', 'Appeler API'],
+    2,
+  ),
+  ...seedTasks('22', ['Créer le composant', 'Écrire les tests', 'Créer le design system'], 2),
+  ...seedTasks('21', ['Trier les tâches'], 1),
+  ...seedTasks(
+    '20',
+    ['Nettoyer le code', 'Faire un refacto', 'Écrire les tests', 'Améliorer UX'],
+    0,
+  ),
 ]
 
 let tasks: Task[] = [...initialTasks]
+
+const withTaskCounts = (project: StoredProject): Project => {
+  const projectTasks = tasks.filter((task) => task.projectId === project.id)
+  return {
+    ...project,
+    taskCount: projectTasks.length,
+    doneTaskCount: projectTasks.filter((task) => task.done).length,
+  }
+}
 
 const users = [
   {
@@ -82,13 +81,13 @@ const users = [
 
 export const handlers = [
   http.get(`${API}/projects`, () => {
-    return HttpResponse.json(projects)
+    return HttpResponse.json(projects.map(withTaskCounts))
   }),
 
   http.post<never, CreateProjectInput>(`${API}/projects`, async ({ request }) => {
     const body = await request.json()
 
-    const newProject: Project = {
+    const newProject: StoredProject = {
       id: crypto.randomUUID(),
       name: body.name,
       description: body.description,
@@ -97,7 +96,7 @@ export const handlers = [
 
     projects.push(newProject)
 
-    return HttpResponse.json(newProject, { status: 201 })
+    return HttpResponse.json(withTaskCounts(newProject), { status: 201 })
   }),
 
   // POST /login check email and password
