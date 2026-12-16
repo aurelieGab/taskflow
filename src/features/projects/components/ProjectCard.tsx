@@ -5,12 +5,14 @@ import { Link } from 'react-router'
 
 type ProjectCardProps = {
   project: Project
+  headingLevel: 2 | 3 | 4 | 5 | 6
 }
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, headingLevel }: ProjectCardProps) {
   const descriptionId = useId()
   const progressId = useId()
   const percent = getCompletionPercent(project.doneTaskCount, project.taskCount)
+  const Heading = `h${headingLevel}` as const
 
   return (
     <div className="relative flex h-full flex-col gap-3.5 rounded-3xl bg-lilac-100 p-5.5 hover:shadow-card-hover has-[.card-trigger:focus-visible]:outline-3 has-[.card-trigger:focus-visible]:outline-offset-3 has-[.card-trigger:focus-visible]:outline-lilac-500 motion-safe:transition motion-safe:hover:-translate-y-0.75">
@@ -30,7 +32,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </svg>
       </span>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-extrabold tracking-tight">
+        <Heading className="text-xl font-extrabold tracking-tight">
           <Link
             to={`/projects/${project.id}`}
             className="card-trigger after:absolute after:inset-0 focus-visible:outline-none"
@@ -40,7 +42,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           >
             {project.name}
           </Link>
-        </h2>
+        </Heading>
         <span className="font-display text-xl font-extrabold tracking-tight" aria-hidden="true">
           {percent}&nbsp;%
         </span>

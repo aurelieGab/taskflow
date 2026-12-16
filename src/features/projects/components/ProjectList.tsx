@@ -117,7 +117,7 @@ export function ProjectList() {
           <ul className={gridClassName}>
             {pagedProjects.map((project) => (
               <li key={project.id}>
-                <ProjectCard project={project} />
+                <ProjectCard project={project} headingLevel={2} />
               </li>
             ))}
           </ul>
