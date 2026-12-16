@@ -1,7 +1,8 @@
-import { Link, useSearchParams } from 'react-router'
-import { useProjects } from '../hooks/useProjects'
+import { useSearchParams } from 'react-router'
+import { useProjects } from '@/features/projects/hooks/useProjects'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { ProjectCard } from '@/features/projects/components/ProjectCard'
 
 const PAGE_SIZE = 6
 const gridClassName = 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'
@@ -18,9 +19,13 @@ export function ProjectList() {
         <span className="sr-only">Chargement des projets</span>
         <ul className={gridClassName} aria-hidden="true">
           {[1, 2, 3].map((n) => (
-            <li key={n} className="animate-pulse rounded-lg border border-slate-200 p-4">
-              <div className="h-5 w-1/2 rounded bg-slate-200" />
-              <div className="mt-2 h-4 w-3/4 rounded bg-slate-100" />
+            <li
+              key={n}
+              className="flex animate-pulse flex-col gap-4 rounded-3xl bg-lilac-100 p-5.5"
+            >
+              <div className="size-11 rounded-xl bg-subtle" />
+              <div className="h-5 w-1/2 rounded bg-subtle" />
+              <div className="h-4 w-3/4 rounded bg-subtle" />
             </li>
           ))}
         </ul>
@@ -28,13 +33,16 @@ export function ProjectList() {
     )
   if (projects.isError)
     return (
-      <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-6 text-red-700">
+      <p
+        role="alert"
+        className="rounded-3xl border border-danger-700 bg-danger-100 p-6 text-danger-700"
+      >
         Impossible de charger les projets
       </p>
     )
   if (projects.data.length === 0)
     return (
-      <p className="rounded-lg border border-dashed border-slate-200 p-20 text-center text-slate-700">
+      <p className="rounded-3xl border border-dashed border-line-strong p-20 text-center text-ink-soft">
         Aucun projet pour l’instant
       </p>
     )
@@ -70,16 +78,15 @@ export function ProjectList() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4 md:flex-row">
-        <div className="flex flex-1 flex-col gap-1">
-          <Input
-            label="Rechercher un projet"
-            type="search"
-            value={search}
-            onChange={(e) => updateSearchParams('q', e.target.value, true)}
-            hideLabel
-          />
-        </div>
+      <div className="flex items-end gap-4">
+        <Input
+          label="Rechercher un projet"
+          type="search"
+          value={search}
+          onChange={(e) => updateSearchParams('q', e.target.value, true)}
+          hideLabel
+          className="flex-1"
+        />
         <div className="flex flex-col gap-1">
           <label htmlFor="sort" className="text-sm font-bold">
             Trier par
@@ -88,7 +95,7 @@ export function ProjectList() {
             id="sort"
             onChange={(e) => updateSearchParams('sort', e.target.value)}
             value={sort}
-            className="h-11 rounded-md border border-slate-200 p-2"
+            className="h-12 rounded-xl border border-line-strong bg-white px-4"
           >
             <option value="recent">Plus récents</option>
             <option value="oldest">Plus anciens</option>
@@ -102,21 +109,15 @@ export function ProjectList() {
         {filteredProjects.length > 1 ? 'projets trouvés' : 'projet trouvé'}
       </p>
       {filteredProjects.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-slate-200 p-20 text-center text-slate-700">
-          Aucun projet ne correspond à "{search}"
+        <p className="rounded-3xl border border-dashed border-line-strong p-20 text-center text-ink-soft">
+          Aucun projet ne correspond à «&nbsp;{search}&nbsp;»
         </p>
       ) : (
         <div className="flex flex-col gap-6">
           <ul className={gridClassName}>
             {pagedProjects.map((project) => (
               <li key={project.id}>
-                <Link
-                  to={`/projects/${project.id}`}
-                  className="block rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-blue-500"
-                >
-                  <h2 className="text-lg font-bold">{project.name}</h2>
-                  <p className="text-sm text-slate-500">{project.description}</p>
-                </Link>
+                <ProjectCard project={project} />
               </li>
             ))}
           </ul>
