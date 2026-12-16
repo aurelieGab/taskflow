@@ -50,8 +50,10 @@ describe('ProjectList', () => {
     )
 
     renderWithProviders(<ProjectList />)
-    const title = await screen.findByRole('heading', { name: 'Projet test' })
-    expect(title.closest('a')).toHaveAttribute('href', '/projects/42')
+    expect(await screen.findByRole('link', { name: 'Projet test' })).toHaveAttribute(
+      'href',
+      '/projects/42',
+    )
   })
 
   it('filtre les projets selon la recherche', async () => {
