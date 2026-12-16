@@ -1,8 +1,3 @@
-export function getInitials(name: string) {
-  return name
-    .split(' ')
-    .map((word) => word[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
+export function getInitials(firstName: string, lastName: string) {
+  return firstName.slice(0, 1).toUpperCase() + lastName.slice(0, 1).toUpperCase()
 }

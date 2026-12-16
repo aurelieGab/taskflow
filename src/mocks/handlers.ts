@@ -75,7 +75,8 @@ const users = [
     id: '1',
     email: 'aurelie@taskflow.dev',
     password: 'motdepasse',
-    name: 'Aurélie Gabai',
+    firstName: 'Aurélie',
+    lastName: 'Gabai',
   },
 ]
 
@@ -107,7 +108,12 @@ export const handlers = [
 
     if (!user) return HttpResponse.json({ message: 'Identifiants invalides' }, { status: 401 })
 
-    const sessionUser: User = { id: user.id, name: user.name, email: user.email }
+    const sessionUser: User = {
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+    }
 
     saveSession(sessionUser)
 

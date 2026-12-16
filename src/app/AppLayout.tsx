@@ -102,10 +102,12 @@ export function AppLayout() {
               aria-hidden="true"
               className="flex size-10 items-center justify-center rounded-full bg-[#ff9b7a] text-sm font-extrabold text-ink"
             >
-              {getInitials(me.data.name)}
+              {getInitials(me.data.firstName, me.data.lastName)}
             </p>
             <div>
-              <span className="text-sm font-semibold">{me.data.name}</span>
+              <p className="text-sm font-semibold">
+                {me.data.firstName}&nbsp;{me.data.lastName}
+              </p>
               <p className="text-xs text-subtle/80">{me.data.email}</p>
             </div>
             <button

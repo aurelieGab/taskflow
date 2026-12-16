@@ -35,7 +35,7 @@ describe('AppLayout', () => {
   })
 
   it('déconnecte l’utilisateur au clic sur « Se déconnecter »', async () => {
-    saveSession({ id: '1', name: 'Aurélie Gabai', email: 'aurelie@exemple.fr' })
+    saveSession({ id: '1', firstName: 'Aurélie', lastName: 'Gabai', email: 'aurelie@exemple.fr' })
     renderLayoutAt('/projects')
 
     const user = userEvent.setup()
