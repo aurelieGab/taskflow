@@ -63,7 +63,7 @@ describe('HomePage', () => {
     ).toBeInTheDocument()
   })
 
-  it("affiche les 3 premiers projets dans l'ordre", async () => {
+  it("affiche les 3 premiers projets les plus récents dans l'ordre", async () => {
     const projects: Project[] = [
       makeProject({ createdAt: '2026-11-03T09:00:00.000Z', name: 'Project 4' }),
       makeProject({ createdAt: '2023-11-03T09:00:00.000Z', name: 'Project 1' }),
@@ -107,5 +107,10 @@ describe('HomePage', () => {
     ).toBeInTheDocument()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de charger les projets')
+  })
+
+  it('affiche la carte de progression globale une fois les projets chargés', async () => {
+    renderWithProviders(<HomePage />)
+    expect(await screen.findByRole('region', { name: 'Progression globale' })).toBeInTheDocument()
   })
 })
