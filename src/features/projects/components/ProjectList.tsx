@@ -3,9 +3,10 @@ import { useProjects } from '@/features/projects/hooks/useProjects'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { ProjectCard } from '@/features/projects/components/ProjectCard'
+import { ProjectGridSkeleton } from '@/features/projects/components/ProjectGridSkeleton'
+import { ProjectGrid } from '@/features/projects/components/ProjectGrid'
 
 const PAGE_SIZE = 6
-const gridClassName = 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'
 
 export function ProjectList() {
   const projects = useProjects()
@@ -13,24 +14,7 @@ export function ProjectList() {
   const search = searchParams.get('q') ?? ''
   const sort = searchParams.get('sort') ?? 'recent'
 
-  if (projects.isPending)
-    return (
-      <div role="status">
-        <span className="sr-only">Chargement des projets</span>
-        <ul className={gridClassName} aria-hidden="true">
-          {[1, 2, 3].map((n) => (
-            <li
-              key={n}
-              className="flex animate-pulse flex-col gap-4 rounded-3xl bg-lilac-100 p-5.5"
-            >
-              <div className="size-11 rounded-xl bg-subtle" />
-              <div className="h-5 w-1/2 rounded bg-subtle" />
-              <div className="h-4 w-3/4 rounded bg-subtle" />
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
+  if (projects.isPending) return <ProjectGridSkeleton />
   if (projects.isError)
     return (
       <p
@@ -114,13 +98,13 @@ export function ProjectList() {
         </p>
       ) : (
         <div className="flex flex-col gap-6">
-          <ul className={gridClassName}>
+          <ProjectGrid>
             {pagedProjects.map((project) => (
               <li key={project.id}>
-                <ProjectCard project={project} />
+                <ProjectCard project={project} headingLevel={2} />
               </li>
             ))}
-          </ul>
+          </ProjectGrid>
           {totalPages > 1 && (
             <nav className="flex items-center justify-between" aria-label="Pagination des projets">
               <Button

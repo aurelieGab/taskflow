@@ -10,6 +10,7 @@ function renderLayoutAt(url: string) {
   renderWithProviders(
     <Routes>
       <Route element={<AppLayout />}>
+        <Route index element={<p>Page Home</p>} />
         <Route path="/projects" element={<p>Page liste</p>} />
         <Route path="/projects/:projectId" element={<p>Page détail</p>} />
       </Route>
@@ -54,5 +55,14 @@ describe('AppLayout', () => {
     renderLayoutAt('/projects')
     await user.tab()
     expect(screen.getByRole('link', { name: 'Aller au contenu' })).toHaveFocus()
+  })
+
+  it('marque « Accueil » comme page actuelle sur /', async () => {
+    renderLayoutAt('/')
+    expect(await screen.findByRole('link', { name: 'Accueil' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.getByRole('link', { name: 'Mes projets' })).not.toHaveAttribute('aria-current')
   })
 })

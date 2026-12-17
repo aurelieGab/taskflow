@@ -22,12 +22,13 @@ describe('LoginForm', () => {
 
     expect(await screen.findByText('Email ou mot de passe incorrect')).toBeInTheDocument()
   })
+
   it('redirige vers les projets après une connexion réussie', async () => {
     const user = userEvent.setup()
     renderWithProviders(
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/projects" element={<p>Page des projets</p>} />
+        <Route path="/" element={<p>Page d'Accueil</p>} />
       </Routes>,
       ['/login'],
     )
@@ -39,7 +40,7 @@ describe('LoginForm', () => {
     await user.type(passwordInput, 'motdepasse')
     await user.click(loginButton)
 
-    expect(await screen.findByText('Page des projets')).toBeInTheDocument()
+    expect(await screen.findByText("Page d'Accueil")).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Se connecter' })).not.toBeInTheDocument()
   })
 })
