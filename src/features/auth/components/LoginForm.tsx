@@ -21,7 +21,7 @@ export function LoginForm() {
 
   const onSubmit = (data: LoginInput) => {
     mutation.mutate(data, {
-      onSuccess: () => navigate('/projects'),
+      onSuccess: () => navigate('/'),
     })
   }
 

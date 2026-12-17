@@ -26,7 +26,7 @@ export function AppLayout() {
         className="flex flex-[1_1_256px] flex-col gap-7 bg-ink px-4 py-7 text-paper"
       >
         <Link
-          to="/projects"
+          to="/"
           className="flex items-center gap-3 rounded-lg font-display text-2xl font-extrabold tracking-tight"
         >
           <span className="flex size-10 items-center justify-center rounded-lg bg-lemon text-ink">
@@ -46,27 +46,47 @@ export function AppLayout() {
           </span>
           TaskFlow
         </Link>
-
-        <NavLink
-          to="/projects"
-          className="flex items-center gap-3 rounded-lg px-3.5 py-3 font-medium hover:bg-ink-soft current-link:bg-lemon current-link:text-ink"
-          end
-        >
-          <svg
-            aria-hidden="true"
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
+        <div className="flex flex-col gap-1">
+          <NavLink
+            to="/"
+            className="flex items-center gap-3 rounded-lg px-3.5 py-3 font-medium hover:bg-ink-soft current-link:bg-lemon current-link:text-ink"
+            end
           >
-            <path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z"></path>
-          </svg>
-          Mes projets
-        </NavLink>
-
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 9l7-6 7 6v8a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"></path>
+            </svg>
+            Accueil
+          </NavLink>
+          <NavLink
+            to="/projects"
+            className="flex items-center gap-3 rounded-lg px-3.5 py-3 font-medium hover:bg-ink-soft current-link:bg-lemon current-link:text-ink"
+            end
+          >
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            >
+              <path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z"></path>
+            </svg>
+            Mes projets
+          </NavLink>
+        </div>
         <div className="flex flex-col gap-1 border-t border-white/12 pt-5">
           <p id="projects-nav" className="px-3.5 py-2 text-sm font-semibold text-subtle">
             Projets
