@@ -1,4 +1,5 @@
 import { useMe } from '@/features/auth/hooks/useMe'
+import { GlobalProgressCard } from '@/features/projects/components/GlobalProgressCard'
 import { ProjectCard } from '@/features/projects/components/ProjectCard'
 import { ProjectGrid } from '@/features/projects/components/ProjectGrid'
 import { ProjectGridSkeleton } from '@/features/projects/components/ProjectGridSkeleton'
@@ -104,6 +105,9 @@ export function HomePage() {
         </div>
         {renderProjects()}
       </section>
+      <div className="grid gap-5 lg:grid-cols-[3fr_2fr]">
+        {projects.data && <GlobalProgressCard projects={projects.data} />}
+      </div>
     </div>
   )
 }
